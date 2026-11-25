@@ -203,6 +203,37 @@ body.locked #lg{display:flex}
 #lgE{color:#dc2626;font-size:12px;min-height:16px;margin-top:10px}
 #lo{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #cbd5e1;background:#fff;color:#0e4c6d;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;font-size:12px;cursor:pointer;display:none}
 body:not(.locked) #lo{display:block}
+
+/* ===== Editor target per REG ===== */
+.tgm{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
+.tgm[hidden]{display:none}
+.tgc{background:#fff;border-radius:16px;width:600px;max-width:100%;box-shadow:0 20px 60px rgba(15,23,42,.35);padding:18px 18px 16px}
+.tgc h2{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--pri)}
+.tgc .tgd{color:var(--mut);font-size:12px;margin-bottom:12px}
+.tgall{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#eef4fa;border:1px solid #d6e2ee;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.tgall b{font-size:12px;color:var(--pri)}
+.tgall label{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;flex-basis:100%}
+.tgall input[type=checkbox]{accent-color:var(--pri2);width:15px;height:15px;margin:0}
+.tgc input[type=number]{width:78px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;color:var(--pri);text-align:right;background:#fff}
+.tgc input[type=number]:focus{outline:2px solid var(--pri2);outline-offset:0}
+.tgc input.bad{border-color:#dc2626;background:#fef2f2}
+.tgc input.chg{background:#fffbeb;border-color:#f59e0b}
+.tgbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;color:var(--pri);cursor:pointer}
+.tgbtn:hover{background:#f1f5f9}
+.tgbtn.pri{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;border:0;padding:8px 16px}
+.tgs{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.tgsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#eef4fa;padding:8px 12px}
+.tgsh b{color:var(--pri);font-size:13px}
+.tgq{display:flex;align-items:center;gap:6px}
+.tgr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);font-size:12.5px}
+.tgr b{color:var(--pri)}
+.tgr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155;font-weight:600}
+.tgf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+.tgf .r{display:flex;gap:8px}
+#tgNote{white-space:normal}
+.pt2{margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1}.pt2h{display:flex;justify-content:space-between;align-items:center;gap:8px}.pt2h i{font-style:normal}
+.pbar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:5px 0 3px}.pbf{height:100%;border-radius:99px}.pbf.g{background:#16a34a}.pbf.a{background:#f59e0b}.pbf.r{background:#dc2626}.pt2s{display:block;font-size:16px;font-weight:800;line-height:1.2;margin-top:2px;color:#b45309}.pt2s.ok{color:#15803d}
+.tgsel{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;color:var(--pri);background:#fff}
 </style></head><body class="locked">
 <div id="lg"><form id="lgF" autocomplete="off"><h2>MONITORING QRIS AMO BATAM</h2><p>Masuk untuk membuka dashboard.</p><label for="lgU">Username</label><input id="lgU" type="text" value="admin" autocapitalize="off" autocomplete="username" required><label for="lgP">Password</label><input id="lgP" type="password" autocomplete="current-password" required><button type="submit">Masuk</button><div id="lgE" role="alert"></div></form></div>
 <button type="button" id="lo">Keluar</button>
@@ -226,16 +257,25 @@ document.getElementById('lo').addEventListener('click',function(){ss('r');B.clas
 </script>
 <div id="cap"><div class="top"><div><h1><span></span>MONITORING QRIS AMO BATAM</h1><div class="sub" id="info"></div></div>
 <div class="ctl"><select id="mo" class="mo" style="display:none"></select><div class="seg"><button id="mT">TRANSAKSI</button><button id="mU" class="on">UNIK</button></div>
-<button type="button" class="opt gear" id="gB" title="Pengaturan tampilan &amp; screenshot" aria-label="Pengaturan tampilan dan screenshot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="mo" id="rst" style="display:none" title="Hapus data upload yang tersimpan di browser dan kembali ke data bawaan">Reset data</button><label class="up">Unggah Sales Report<input id="f" type="file" accept=".xlsx,.xls" hidden></label><button class="up exp" id="x">Export ke Excel</button><button class="up wa" id="w">Kirim ke WhatsApp</button></div></div>
+<button type="button" class="opt gear" id="gB" title="Pengaturan tampilan &amp; screenshot" aria-label="Pengaturan tampilan dan screenshot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="opt" id="tgB" title="Ubah target per REG / semua sales">🎯 Target</button><button type="button" class="mo" id="rst" style="display:none" title="Hapus data upload yang tersimpan di browser dan kembali ke data bawaan">Reset data</button><label class="up">Unggah Sales Report<input id="f" type="file" accept=".xlsx,.xls" hidden></label><button class="up exp" id="x">Export ke Excel</button><button class="up wa" id="w">Kirim ke WhatsApp</button></div></div>
 <div class="kpis" id="k"></div>
 <div class="lay"><div class="wcol"><div class="stools"><button type="button" id="sL" title="Geser ke kiri">◀</button><div class="sbar" id="sB"><div id="sBi"></div></div><button type="button" id="sR" title="Geser ke kanan">▶</button></div><div class="wrap" id="wr"><table id="t"></table></div></div><aside class="pod" id="pod"></aside></div>
 <div class="note"><span class="pill g">≥ 100%</span><span class="pill a">50–99%</span><span class="pill r">&lt; 50%</span>
 <span>Rank = urutan %OTL QRIS tertinggi di dalam masing-masing WH per week.</span><span>Export ke Excel = file .xlsx bertampilan sama + sheet Sales Report yang bisa Anda ganti (dashboard di Excel ikut berubah).</span><span>▲/▼ = selisih %OTL QRIS dibanding week sebelumnya.</span>
 <span>Week baru di data otomatis menambah kolom ke samping.</span>
-<span>TRANSAKSI = jumlah transaksi QRIS · UNIK = 1 outlet dihitung 1x per week · BK, BI, BH, HK belum punya target.</span></div>
+<span>TRANSAKSI = jumlah transaksi QRIS · UNIK = 1 outlet dihitung 1x per week<span id="tgNote"> · BK, BI, BH, HK belum punya target.</span></span></div>
 <div class="foot"><a id="fo" href="https://web.whatsapp.com/send?phone=6287888888198" target="_blank" rel="noopener" title="Buka chat WhatsApp Web">FOR INTERNAL USE ONLY · AMO BATAM</a></div>
 </div>
 <div id="toast"></div>
+<div id="tgM" class="tgm" hidden><div class="tgc" role="dialog" aria-modal="true" aria-label="Ubah target per REG">
+<h2>🎯 Ubah target per week</h2><div class="tgd">Isi target tiap REG (sales) satu per satu, atau pakai kolom “terapkan ke semua”. Perubahan baru berlaku setelah klik <b>Simpan</b>.</div>
+<div class="tgall"><b>Semua REG:</b><input type="number" min="0" step="1" inputmode="numeric" id="tgAll" placeholder="mis. 30"><button type="button" class="tgbtn" id="tgAllB">Terapkan ke semua</button>
+<label><input type="checkbox" id="tgZero"> Termasuk REG yang belum punya target (0)</label></div>
+<div class="tgall"><b>Target bulanan dihitung sampai:</b><select id="tgEnd" class="tgsel"></select><span class="tgd" style="margin:0;flex-basis:100%">Dipakai di kartu Rank 1-3 Bulan Ini: target bulan = target per week × jumlah week dari awal bulan sampai week yang dipilih.</span></div>
+<div id="tgBody"></div>
+<div class="tgf"><button type="button" class="tgbtn" id="tgRst">Kembalikan ke bawaan</button><div class="r"><button type="button" class="tgbtn" id="tgCancel">Batal</button><button type="button" class="tgbtn pri" id="tgSave">Simpan</button></div></div>
+</div></div>
+
 <div id="gP" class="gp" hidden><div class="gt">Pengaturan tampilan &amp; screenshot</div><label class="gr"><input type="checkbox" id="kOpt" checked> Sertakan ringkasan (KPI)</label><div class="gh">Week yang ditampilkan</div><label class="gr"><input type="radio" name="wkm" id="wAll" checked> Semua week</label><label class="gr"><input type="radio" name="wkm" id="wSel"> Pilih week</label><div class="gs"><select id="wFrom"></select><span>s/d</span><select id="wTo"></select></div><div class="gh">REG sales yang ditampilkan</div><div class="gq"><button type="button" id="rgAll">Pilih semua</button></div><div class="rgs" id="rgL"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -251,6 +291,12 @@ var HS={AE:'Week (ISO)',AF:'Outlet QRIS (mingguan)',AG:'Outlet QRIS unik (bulana
  HN='Kolom AE:AI = rumus bantu dashboard (jangan dihapus). Ganti data di kolom A:AC mulai baris 4.';
 async function buildXlsx(raw,type){
  var Z=await JSZip.loadAsync(u8(TPL)),p='xl/worksheets/sheet2.xml',x=await Z.file(p).async('string');
+ try{var TG={};SR.forEach(function(q){q[1].forEach(function(r){TG[r[0]]=r[2]})});
+  var p3='xl/worksheets/sheet3.xml',x3=await Z.file(p3).async('string');
+  x3=x3.replace(/<row r="(\d+)"[^>]*>.*?<\/row>/g,function(m){var c=/<c r="B\d+"[^>]*><is><t>([^<]*)<\/t>/.exec(m);
+   if(!c||!Object.prototype.hasOwnProperty.call(TG,c[1]))return m;
+   return m.replace(/(<c r="D\d+"[^>]*>)<v>[^<]*<\/v>/,'$1<v>'+TG[c[1]]+'</v>')});
+  Z.file(p3,x3)}catch(e){}
  var i=x.indexOf('<sheetData'),j=x.indexOf('</sheetData>')+12;
  var pre=x.slice(0,i).replace(/<dimension[^>]*\/>/,'<dimension ref="A1:AI10000"/>'),suf=x.slice(j);
  var rows=raw.filter(function(r,k){return k<3||String(r[0]).trim().toLowerCase()!=='total'}),out='';
@@ -338,11 +384,18 @@ function render(){
  document.getElementById("info").textContent="Data s/d "+D.last+" · "+MB[+SEL.slice(5,7)-1]+" "+SEL.slice(0,4)+" · "+W.length+" week";
 
  kpi(W,G);podium()}
-function podium(){var L=[];SR.forEach(function(s){s[1].forEach(function(r){var m=(D.mon[SEL]||{})[r[0]];if(m)L.push({c:r[0],n:r[1],w:s[0],m:m})})});
+var TGE={};try{TGE=JSON.parse(localStorage.getItem('qrisTgEnd')||'{}')||{}}catch(e){TGE={}}
+function tgN(){var A=wk4(SEL),f=A[0],e=TGE[SEL];if(f!=null&&e!=null&&e>=f&&e<=f+8)return e-f+1;return Math.max(1,A.length)}
+function tgEnd(){var A=wk4(SEL),f=A[0];return f==null?null:f+tgN()-1}
+function tgM(x){var n=tgN(),tb=(x.t||0)*n;
+ if(!tb)return '<div class="pn pt2"><span class="z">Target bulanan: belum ada target</span></div>';
+ var p=x.m[1]/tb;
+ return '<div class="pn pt2"><div class="pt2h"><span>Target bulan: <b>'+fmt(tb)+'</b> <i>('+fmt(x.t)+' × '+n+' week · s/d week '+tgEnd()+')</i></span>'+pill(p)+'</div><div class="pbar"><div class="pbf '+(p>=1?'g':p>=.5?'a':'r')+'" style="width:'+Math.min(100,Math.round(p*100))+'%"></div></div>'+(p>=1?'<span class="pt2s ok">Tercapai · lebih '+fmt(x.m[1]-tb)+' outlet</span>':'<span class="pt2s">Kurang '+fmt(tb-x.m[1])+' outlet</span>')+'</div>'}
+function podium(){var L=[];SR.forEach(function(s){s[1].forEach(function(r){var m=(D.mon[SEL]||{})[r[0]];if(m)L.push({c:r[0],n:r[1],w:s[0],m:m,t:r[2]})})});
  L.sort(function(a,b){return b.m[1]-a.m[1]||b.m[2]-a.m[2]});
  var B=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],
  h='<div class="pt">🏆 Rank 1-3 Bulan Ini</div><div class="ps">'+B[+SEL.slice(5,7)-1]+' '+SEL.slice(0,4)+' · outlet QRIS unik</div>';
- h+='<div class="pdg">';L.slice(0,3).forEach(function(x,i){h+='<div class="pd p'+(i+1)+'"><span class="rk rk'+(i+1)+'">'+(i+1)+'</span><div class="pi"><b>'+x.n+'</b><i>'+x.c+' · '+x.w+'</i></div><div class="pv"><b>'+x.m[1]+'</b><i>outlet</i></div><div class="pn">Rp '+fmt(x.m[2])+' · '+x.m[0]+' transaksi</div></div>'});
+ h+='<div class="pdg">';L.slice(0,3).forEach(function(x,i){h+='<div class="pd p'+(i+1)+'"><span class="rk rk'+(i+1)+'">'+(i+1)+'</span><div class="pi"><b>'+x.n+'</b><i>'+x.c+' · '+x.w+'</i></div><div class="pv"><b>'+x.m[1]+'</b><i>outlet</i></div><div class="pn">Rp '+fmt(x.m[2])+' · '+x.m[0]+' transaksi</div>'+tgM(x)+'</div>'});
  document.getElementById("pod").innerHTML=h+"</div>"}
 function chip(d,f){if(d===null)return '';return '<span class="chip '+(d>=0?'up1':'dn1')+'">'+(d>=0?'▲ ':'▼ ')+f(Math.abs(d))+'</span>'}
 function f1(n){return n.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})}
@@ -489,5 +542,66 @@ svOp("get","raw").then(function(all){if(!all||!all.length)return;var n=build(all
   hdr();render()})});
  hdr();window.__rgApply();
  document.getElementById('rgAll').addEventListener('click',function(){C.forEach(function(c){c.checked=true});hdr();render()});
+})();
+
+(function(){
+ var KEY='qrisTarget',DEF={};
+ SR.forEach(function(q){q[1].forEach(function(r){DEF[r[0]]=r[2]})});
+ function cur(){var o={};SR.forEach(function(q){q[1].forEach(function(r){o[r[0]]=r[2]})});return o}
+ function setAll(m){SR.forEach(function(q){q[1].forEach(function(r){if(Object.prototype.hasOwnProperty.call(m,r[0]))r[2]=m[r[0]]})})}
+ function changed(){var o=cur();for(var k in o)if(o[k]!==DEF[k])return true;return false}
+ function persist(){var o=cur(),d={},any=false;for(var k in o)if(o[k]!==DEF[k]){d[k]=o[k];any=true}
+  try{if(any)localStorage.setItem(KEY,JSON.stringify(d));else localStorage.removeItem(KEY);return true}catch(e){return false}}
+ // muat target yang pernah disimpan
+ try{var v=localStorage.getItem(KEY);if(v){var o=JSON.parse(v),m={};for(var k in o){var n=Math.round(+o[k]);if(Object.prototype.hasOwnProperty.call(DEF,k)&&isFinite(n)&&n>=0)m[k]=n}setAll(m)}}catch(e){}
+
+ var M=document.getElementById('tgM'),BODY=document.getElementById('tgBody'),ALL=document.getElementById('tgAll'),ZERO=document.getElementById('tgZero');
+ function inputs(){return[].slice.call(BODY.querySelectorAll('input.tgi'))}
+ function mark(){var i=inputs();i.forEach(function(e){e.classList.toggle('chg',String(DEF[e.dataset.c])!==e.value.trim())})}
+ function build(){var h='';
+  SR.forEach(function(q,si){
+   h+='<div class="tgs"><div class="tgsh"><b>'+ex(q[0].replace(/_/g,' '))+'</b><span class="tgq"><input type="number" min="0" step="1" inputmode="numeric" class="tgw" data-s="'+si+'" placeholder="isi"><button type="button" class="tgbtn tga" data-s="'+si+'">Terapkan ke WH ini</button></span></div>';
+   q[1].forEach(function(r){h+='<label class="tgr"><b>'+ex(r[0])+'</b><span>'+ex(r[1])+'</span><input type="number" min="0" step="1" inputmode="numeric" class="tgi" data-c="'+ex(r[0])+'" value="'+r[2]+'"></label>'})
+   h+='</div>'});
+  BODY.innerHTML=h;ALL.value='';fillEnd(TGE[SEL]);mark()}
+ function fillEnd(v){var E=document.getElementById('tgEnd'),A=wk4(SEL),f=A[0],o='<option value="">Otomatis (week terakhir di data'+(A.length?': '+A[A.length-1]:'')+')</option>';
+  if(f!=null)for(var w=f;w<=f+5;w++)o+='<option value="'+w+'">Week '+w+' ('+(w-f+1)+' week)'+(A.indexOf(w)<0?' – belum ada data':'')+'</option>';
+  E.innerHTML=o;E.value=v!=null?String(v):''}
+ function parse(el){var t=el.value.trim();if(t==='')return null;var n=Number(t);return(isFinite(n)&&n>=0&&n<=100000&&Math.floor(n)===n)?n:null}
+ function fill(list,val){list.forEach(function(e){
+   // REG yang bawaannya 0 hanya ikut diubah bila kotak "termasuk" dicentang
+   if(DEF[e.dataset.c]===0&&!ZERO.checked)return;e.value=val});mark()}
+ function openM(){build();M.hidden=false;var f=BODY.querySelector('input.tgi');if(f&&window.matchMedia&&matchMedia('(hover:hover)').matches)ALL.focus()}
+ function closeM(){M.hidden=true}
+ document.getElementById('tgB').addEventListener('click',function(e){e.stopPropagation();openM()});
+ document.getElementById('tgCancel').addEventListener('click',closeM);
+ M.addEventListener('mousedown',function(e){if(e.target===M)closeM()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)closeM()});
+ BODY.addEventListener('input',function(e){if(e.target.classList.contains('tgi')){e.target.classList.remove('bad');mark()}});
+ BODY.addEventListener('click',function(e){var b=e.target.closest('button.tga');if(!b)return;
+  var q=b.parentNode.querySelector('input.tgw'),n=parse(q);if(n===null){q.classList.add('bad');q.focus();return}q.classList.remove('bad');
+  var codes={};SR[+b.dataset.s][1].forEach(function(r){codes[r[0]]=1});
+  fill(inputs().filter(function(x){return codes[x.dataset.c]}),n)});
+ document.getElementById('tgAllB').addEventListener('click',function(){var n=parse(ALL);if(n===null){ALL.classList.add('bad');ALL.focus();return}ALL.classList.remove('bad');fill(inputs(),n)});
+ ALL.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tgAllB').click()});
+ document.getElementById('tgRst').addEventListener('click',function(){inputs().forEach(function(e){e.value=DEF[e.dataset.c]});fillEnd(null);mark()});
+ document.getElementById('tgSave').addEventListener('click',function(){
+  var I=inputs(),m={},bad=null;
+  I.forEach(function(e){var n=parse(e);if(n===null){e.classList.add('bad');if(!bad)bad=e}else m[e.dataset.c]=n});
+  if(bad){bad.focus();bad.scrollIntoView({block:'center'});toast('Target harus berupa angka bulat ≥ 0.',3500);return}
+  var before=cur(),turnOn=[];for(var k in m)if(before[k]===0&&m[k]>0)turnOn.push(k);
+  setAll(m);var ev=document.getElementById('tgEnd').value;if(ev==='')delete TGE[SEL];else TGE[SEL]=+ev;
+  var ok=persist();try{if(Object.keys(TGE).length)localStorage.setItem('qrisTgEnd',JSON.stringify(TGE));else localStorage.removeItem('qrisTgEnd')}catch(e){ok=false}closeM();
+  // REG yang tadinya tanpa target (disembunyikan) dan kini punya target -> tampilkan
+  turnOn.forEach(function(c){var cb=document.querySelector('#rgL input.rg[value="'+c+'"]');if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}});
+  render();
+  toast(ok?'✅ Target disimpan.':'Target berlaku sementara (browser tidak mengizinkan penyimpanan, hilang saat refresh).',ok?2500:5000)});
+
+ // tampilkan penanda "target disesuaikan" + catatan REG tanpa target (dinamis)
+ var _r=render;render=function(){var o=_r.apply(this,arguments);
+  var i=document.getElementById('info');if(i&&changed())i.textContent+=' · target disesuaikan';
+  var nt=document.getElementById('tgNote');if(nt){var z=[];SR.forEach(function(q){q[1].forEach(function(r){if(!r[2])z.push(r[0])})});nt.textContent=z.length?' · '+z.join(', ')+' belum punya target.':''}
+  return o};
+ render();
 })();
 </script></body></html>
