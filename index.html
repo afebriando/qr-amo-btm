@@ -432,13 +432,19 @@ async function shotBlob(){var s=shotBox();
  try{var H=s.b.offsetHeight,sc=Math.max(2,1920/s.W);sc=Math.min(sc,4,16000/H,8000/s.W);var cv=await html2canvas(s.b,{scale:sc,backgroundColor:'#f3f6fb',logging:false,windowWidth:s.W});
   return await new Promise(function(res,rej){cv.toBlob(function(x){x?res(x):rej(new Error('gagal membuat gambar'))},'image/png')})}
  finally{s.b.remove()}}
-async function sendWA(){var btn=document.getElementById('w'),url='https://web.whatsapp.com/send?phone='+WA,lnk=' <a href="'+url+'" target="_blank">Buka WhatsApp Web</a>';
+async function capText(){
+ var W=wkSel(SEL),w=W[W.length-1],mn=null,mx=null;
+ try{if(!RAW)RAW=toRows(await gz(RZ))}catch(e){}
+ (RAW||[]).forEach(function(r,i){var d=r[2];if(i<3||!(d instanceof Date)||iso(d)!==w)return;if(!D.last||d<=new Date(D.last+'T23:59:59')){if(!mn||d<mn)mn=d;if(!mx||d>mx)mx=d}});
+ var f=function(d){return d?d.getDate()+' '+MB[d.getMonth()]+' '+d.getFullYear():'-'};
+ return('UPDATE WEEKLY QRIS MONITORING PER CLOSING WEEK '+w+' DATA DARI TANGGAL '+f(mn)+' S/D TANGGAL '+f(mx)).toUpperCase()}
+async function sendWA(){var cap=await capText(),btn=document.getElementById('w'),url='https://web.whatsapp.com/send?phone='+WA+'&text='+encodeURIComponent(cap),lnk=' <a href="'+url+'" target="_blank">Buka WhatsApp Web</a>';
  if(!window.html2canvas){alert('Pustaka screenshot belum termuat. Periksa koneksi internet lalu coba lagi.');return}
  btn.disabled=true;toast('Menyiapkan screenshot…');
  var p=shotBlob(),ok=false;
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);ok=true}catch(e){}
  try{var blob=await p;
-  if(ok)toast('✅ Screenshot sudah disalin. Di chat WhatsApp tekan <b>Ctrl + V</b>, lalu kirim.'+lnk);
+  if(ok)toast('✅ Screenshot sudah disalin. Di chat WhatsApp tekan <b>Ctrl + V</b>, lalu kirim. Teks update sudah terisi otomatis.'+lnk);
   else{await saveFile('Dashboard_QRIS.png',blob);toast('Browser tidak mengizinkan salin otomatis, jadi gambar diunduh. Lampirkan gambar itu di chat WhatsApp.'+lnk)}
   window.open(url,'_blank')}
  catch(e){toast('Gagal membuat screenshot: '+((e&&e.message)||e))}
