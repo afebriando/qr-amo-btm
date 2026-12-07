@@ -203,6 +203,14 @@ body.locked #lg{display:flex}
 #lgE{color:#dc2626;font-size:12px;min-height:16px;margin-top:10px}
 #lo{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #cbd5e1;background:#fff;color:#0e4c6d;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;font-size:12px;cursor:pointer;display:none}
 body:not(.locked) #lo{display:block}
+
+/* ===== Menu: Monitoring QRIS | Monitoring Daily ===== */
+.mnav{margin-bottom:14px}
+.mnav button{padding:8px 16px;font-size:13px}
+#daily{display:none}
+#daily .dwrap{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.06);overflow:hidden}
+#dailyFrame{display:block;width:100%;height:calc(100vh - 118px);min-height:640px;border:0;background:#fff}
+body.locked #mnav,body.locked #daily{visibility:hidden}
 </style></head><body class="locked">
 <div id="lg"><form id="lgF" autocomplete="off"><h2>MONITORING QRIS AMO BATAM</h2><p>Masuk untuk membuka dashboard.</p><label for="lgU">Username</label><input id="lgU" type="text" value="admin" autocapitalize="off" autocomplete="username" required><label for="lgP">Password</label><input id="lgP" type="password" autocomplete="current-password" required><button type="submit">Masuk</button><div id="lgE" role="alert"></div></form></div>
 <button type="button" id="lo">Keluar</button>
@@ -224,6 +232,8 @@ document.getElementById('lgF').addEventListener('submit',function(e){e.preventDe
 document.getElementById('lo').addEventListener('click',function(){ss('r');B.classList.add('locked');document.getElementById('lgU').value='admin';document.getElementById('lgP').value='';document.getElementById('lgP').focus()});
 })();
 </script>
+<div class="seg mnav" id="mnav" role="tablist" aria-label="Menu"><button type="button" id="mnQ" class="on" role="tab" aria-selected="true">Monitoring QRIS</button><button type="button" id="mnD" role="tab" aria-selected="false" title="Monitoring Daily (shortcut U = Kirim QR Monitoring ke WhatsApp)">Monitoring Daily</button></div>
+<div id="daily"><div class="dwrap"><iframe id="dailyFrame" title="Monitoring Daily" allow="clipboard-write; clipboard-read"></iframe></div></div>
 <div id="cap"><div class="top"><div><h1><span></span>MONITORING QRIS AMO BATAM</h1><div class="sub" id="info"></div></div>
 <div class="ctl"><select id="mo" class="mo" style="display:none"></select><div class="seg"><button id="mT">TRANSAKSI</button><button id="mU" class="on">UNIK</button></div><label class="opt" id="nLbl" title="Tambahkan kolom total nominal transaksi per week (juga ikut di Excel &amp; screenshot)"><input type="checkbox" id="nOpt"> Total nominal</label>
 <button type="button" class="opt gear" id="gB" title="Pengaturan tampilan &amp; screenshot" aria-label="Pengaturan tampilan dan screenshot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><label class="up">Unggah Sales Report<input id="f" type="file" accept=".xlsx,.xls" hidden></label><button class="up exp" id="x">Export ke Excel</button><button class="up wa" id="w">Kirim ke WhatsApp</button></div></div>
@@ -535,4 +545,728 @@ initMonths();render();
  hdr();window.__rgApply();
  document.getElementById('rgAll').addEventListener('click',function(){C.forEach(function(c){c.checked=true});hdr();render()});
 })();
-</script></body></html>
+</script>
+<script type="text/plain" id="dailySource"><!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monitoring Daily</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#6b7686;--bd:#e2e6ec;--ac:#0b6bcb;--acbg:#e8f1fc;--ok:#13795b;--rd:#c62828;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b2129;--tx:#e6eaf0;--mut:#98a3b3;--bd:#2c3540;--ac:#5aa6f5;--acbg:#1d2c3f;--ok:#4cc9a0;--rd:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1b2129;--tx:#e6eaf0;--mut:#98a3b3;--bd:#2c3540;--ac:#5aa6f5;--acbg:#1d2c3f;--ok:#4cc9a0;--rd:#ff6b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:26px 12px;text-align:center;cursor:pointer;color:var(--mut);transition:.15s}
+.drop.over,.drop:hover{border-color:var(--ac);background:var(--acbg);color:var(--ac)}
+.drop b{display:block;color:var(--tx);font-size:15px;margin-bottom:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:12px;color:var(--mut)}
+select{padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;min-width:180px}
+input[type=text]{padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;min-width:0;width:220px;max-width:100%}
+button{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:12px;background:var(--acbg);color:var(--ac);padding:4px 10px;border-radius:99px}
+.chip.err{background:#fde8e8;color:#b42318}
+.chip .chip-x{margin-left:8px;padding:0 5px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font:700 14px/18px inherit;font-family:inherit;cursor:pointer}
+.chip .chip-x:hover{background:#ff453a;color:#fff}
+.sum{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.sum div span{display:block;font-size:12px;color:var(--mut)}
+.sum div strong{font-size:18px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+td.kt{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd{color:var(--rd);font-weight:600}
+td.w{white-space:normal;word-break:break-word;min-width:170px}
+td.w div{padding:1px 0}
+.ok{color:var(--ok);font-weight:600}.wr{color:#b7791f;font-weight:600}.mu{color:var(--mut)}
+details{margin-top:10px}
+.ov{--gp:rgba(255,255,255,.5);--gc:rgba(255,255,255,.42);--gb:rgba(255,255,255,.72);--gl:rgba(255,255,255,.95);--gt:#0f1b2a;--gm:#4d5d73;--gs:rgba(15,27,42,.09);--ga:#0a84ff;--gz:#bf5af2;--ob:rgba(236,241,249,.38);
+position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;
+padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));
+background:radial-gradient(55% 48% at 14% 18%,rgba(10,132,255,.5),transparent 70%),radial-gradient(50% 46% at 88% 22%,rgba(191,90,242,.42),transparent 70%),radial-gradient(60% 52% at 58% 92%,rgba(48,209,200,.46),transparent 70%),var(--ob);
+-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ov{--gp:rgba(30,34,48,.5);--gc:rgba(255,255,255,.07);--gb:rgba(255,255,255,.17);--gl:rgba(255,255,255,.26);--gt:#f3f6fb;--gm:#a6b2c6;--gs:rgba(255,255,255,.09);--ob:rgba(6,8,14,.58)}}
+:root[data-theme="dark"] .ov{--gp:rgba(30,34,48,.5);--gc:rgba(255,255,255,.07);--gb:rgba(255,255,255,.17);--gl:rgba(255,255,255,.26);--gt:#f3f6fb;--gm:#a6b2c6;--gs:rgba(255,255,255,.09);--ob:rgba(6,8,14,.58)}
+.pnl{position:relative;color:var(--gt);background:var(--gp);-webkit-backdrop-filter:blur(38px) saturate(190%);backdrop-filter:blur(38px) saturate(190%);border:1px solid var(--gb);border-radius:30px;max-width:1020px;width:100%;max-height:100%;overflow:auto;box-shadow:inset 0 1.5px 0 var(--gl),inset 0 -1px 0 rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.3)}
+.cl{position:absolute;top:14px;right:14px;z-index:3;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--gb);background:var(--gc);color:var(--gt);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 var(--gl);font-size:14px;line-height:1}
+.qh{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:26px 64px 8px 28px}
+.qt{font-size:clamp(20px,3.6vw,30px);font-weight:700;letter-spacing:-.3px;line-height:1.15}
+.qt span{display:block;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--gm);margin-bottom:3px}
+.qb{display:flex;align-items:center;gap:16px;padding:14px 28px;border-radius:26px;background:var(--gc);border:1px solid var(--gb);box-shadow:inset 0 1.5px 0 var(--gl),0 8px 22px rgba(0,0,0,.08)}
+.qn{font-size:68px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ga),var(--gz));-webkit-background-clip:text;background-clip:text;color:transparent}
+.qs{font-size:11px;font-weight:600;color:var(--gm);text-transform:uppercase;letter-spacing:.9px}
+.qa{font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
+.qdw{padding:6px 28px 14px}
+.qd{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--gc);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gl);font-weight:600;font-size:14px}
+.qwrap{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1020px;max-height:100%}
+.qbar{display:flex;justify-content:flex-end;flex:0 0 auto}
+.qwrap .pnl{max-width:none;max-height:none;min-height:0;flex:0 1 auto}
+.qtb{margin:6px 22px 18px;padding:18px 24px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(135deg,#0a84ff,#7d5cff 55%,#bf5af2);box-shadow:0 10px 30px rgba(10,132,255,.35),inset 0 1.5px 0 rgba(255,255,255,.55)}
+.qtl{font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;opacity:.95}
+.qtn{font-size:84px;font-weight:800;line-height:1.02;letter-spacing:-2px;margin:2px 0}
+.qta{font-size:22px;font-weight:700}
+.qtb.b{margin-top:18px}
+.qk tfoot td{font-size:16px;padding-top:14px;padding-bottom:12px;background:linear-gradient(90deg,rgba(10,132,255,.16),rgba(191,90,242,.16))}
+.qk tfoot td:first-child{border-radius:14px 0 0 14px}.qk tfoot td:last-child{border-radius:0 14px 14px 0}
+.qk tfoot .bd{min-width:62px;font-size:26px;padding:6px 20px;box-shadow:0 6px 18px rgba(10,132,255,.45)}
+.qk tfoot .qf b{font-size:18px}
+.wab{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(37,211,102,.4),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer}
+.wab:disabled{opacity:.65;cursor:default}
+.gb{padding:9px 18px;border-radius:99px;border:1px solid var(--gb);background:var(--gc);color:var(--gt);font-weight:600;font-size:14px;box-shadow:inset 0 1px 0 var(--gl)}
+.qshr{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.qhint{font-size:12px;color:var(--gm);margin-top:12px;line-height:1.55}
+.shot{--gt:#0f1b2a;--gm:#4d5d73;--gc:rgba(255,255,255,.82);--gb:rgba(255,255,255,.95);--gl:rgba(255,255,255,1);--gs:rgba(15,27,42,.1);--ga:#0a84ff;--gz:#bf5af2;
+background:radial-gradient(55% 40% at 14% 10%,rgba(10,132,255,.5),transparent 70%),radial-gradient(50% 38% at 88% 14%,rgba(191,90,242,.42),transparent 70%),radial-gradient(60% 42% at 58% 96%,rgba(48,209,200,.46),transparent 70%),#ecf1f9;color:var(--gt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:22px 0 14px}
+.shot *{animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-sizing:border-box}
+.shot .qh{padding:26px 28px 8px}
+.shot .qn{background:none;color:#0a84ff;-webkit-text-fill-color:#0a84ff}
+.shot .qk{box-shadow:0 2px 10px rgba(15,27,42,.08)}
+.shot .qtb{box-shadow:none;border:1px solid rgba(255,255,255,.6);overflow:hidden}
+.shot .qk tfoot .bd,.shot .sgm{box-shadow:none}
+.shot .tr{filter:none}
+.qctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:0 22px 16px}
+.sgm{display:inline-flex;padding:4px;border-radius:99px;background:var(--gc);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gl)}
+.sgm button{border:0;background:transparent;color:var(--gt);padding:7px 20px;border-radius:99px;font-weight:600;font-size:14px}
+.sgm button.on{background:linear-gradient(135deg,var(--ga),var(--gz));color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.35)}
+.qsel{padding:8px 14px;border-radius:99px;background:var(--gc);border:1px solid var(--gb);color:var(--gt);font:inherit;font-size:14px;font-weight:600;min-width:210px;max-width:100%;color-scheme:light dark;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.qnote{padding:0 26px 18px;text-align:center;font-size:12px;color:var(--gm)}
+.qsec{text-align:center;padding:8px 22px 14px;font-size:clamp(18px,3vw,24px);font-weight:700;letter-spacing:-.2px}
+.qsec span{display:block;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--gm);margin-bottom:3px}
+.qk tr.tt td{font-weight:800;border-top:1px solid var(--gs)}
+.qk tr.cb td{background:linear-gradient(90deg,rgba(10,132,255,.16),rgba(191,90,242,.16));border-bottom:0}
+.qk tr.cb td:first-child{border-radius:14px 0 0 14px;font-weight:800}.qk tr.cb td:last-child{border-radius:0 14px 14px 0}
+.qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:18px;padding:0 22px 24px}
+.qk{background:var(--gc);border:1px solid var(--gb);border-radius:24px;padding:16px 14px 10px;box-shadow:inset 0 1.5px 0 var(--gl),0 8px 24px rgba(0,0,0,.08)}
+.qw{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:0 6px 12px}
+.qw i{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--ga),var(--gz));box-shadow:0 0 10px var(--ga)}
+.qk table{border:0;font-size:14px;border-collapse:separate;border-spacing:0}
+.qk th{position:static;background:transparent;color:var(--gm);font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--gs);padding:6px 8px}
+.qk td{white-space:normal;border-bottom:1px solid var(--gs);padding:9px 8px;color:var(--gt)}
+.qk th.r,.qk td.r{text-align:right}
+.qk th.c,.qk td.c{text-align:center}
+.qk tr.z td{opacity:.5}
+.qk tbody tr:last-child td{border-bottom:0}
+.qk tr.win td{background:linear-gradient(90deg,rgba(255,200,0,.28),rgba(255,149,0,.12));border-bottom-color:rgba(255,184,0,.4)}
+.qk tr.win td:first-child{border-radius:16px 0 0 16px}
+.qk tr.win td:last-child{border-radius:0 16px 16px 0}
+.qk tr.win .rg{background:linear-gradient(135deg,#ffd60a,#ff9f0a);color:#4a2c00;box-shadow:0 0 0 2px rgba(255,214,10,.5),0 0 16px rgba(255,190,0,.75);animation:qglow 2.2s ease-in-out infinite}
+.qk tr.win .bd{background:linear-gradient(135deg,#ffd60a,#ff9f0a);color:#4a2c00;box-shadow:0 0 14px rgba(255,190,0,.6)}
+.qk tr.win td:nth-child(2){font-weight:700}
+.tr{display:inline-block;margin-left:6px;font-size:20px;vertical-align:middle;filter:drop-shadow(0 2px 6px rgba(255,170,0,.8));animation:qbob 2.2s ease-in-out infinite}
+.mis{font-size:11px;font-weight:700;color:#c77700;margin-top:2px;letter-spacing:.3px}
+@keyframes qglow{50%{box-shadow:0 0 0 3px rgba(255,214,10,.65),0 0 26px rgba(255,190,0,1)}}
+@keyframes qbob{50%{transform:translateY(-3px) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.qk tr.win .rg,.tr{animation:none}}
+.rg{display:inline-block;min-width:32px;text-align:center;padding:2px 8px;border-radius:8px;background:var(--gs);font-weight:700;font-size:12px}
+.qf{display:inline-flex;gap:8px;justify-content:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}.qf em{font-style:normal;color:var(--gm)}.qf b{font-weight:700}
+.bd{display:inline-block;min-width:48px;padding:5px 16px;border-radius:99px;text-align:center;font-weight:800;font-size:19px;line-height:1.2;color:#fff;background:linear-gradient(135deg,var(--ga),var(--gz))}
+.qk tfoot td{border-bottom:0;border-top:1px solid var(--gs);font-weight:700;padding-top:12px;background:transparent;color:var(--gt)}summary{cursor:pointer;color:var(--ac);font-size:13px}
+th{font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border-bottom:0}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.dp{position:relative;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;width:100%;max-width:1180px;max-height:100%;overflow:auto;padding:22px 20px 18px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.dp h2{margin:0 0 2px;font-size:20px;padding-right:44px}
+.drpPend{border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:var(--card)}
+.drpPend>summary{font-weight:600}
+.drpPend .pf{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.drpPend .pf label{font-size:12px;color:var(--mut)}
+.drpPend input[type=text],.drpPend input[type=search],.drpPend select,.drpPend input[type=datetime-local],#drpDdTime{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.drpPend .pw{max-height:320px;overflow:auto;border:1px solid var(--bd);border-radius:8px}
+.drpPend input.tm{width:104px}
+.drpPend input.bad{border-color:#d33;background:#fdecec}
+.drpPend tr.set td{background:var(--acbg)}
+.tagm{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--acbg);color:var(--ac);margin-top:2px}
+.drpHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:44px;margin-bottom:2px}
+.drpHead h2{padding-right:0}
+button.outl{background:#0078D4;border-color:#0078D4;color:#fff;font-weight:600}
+button.outl:hover:not(:disabled){background:#106EBE;border-color:#106EBE}
+.dp .cl{color:var(--tx)}
+.dp select{min-width:0}
+.ms{position:relative;display:inline-block}
+.ms>button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:220px;max-width:360px;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:inherit;text-align:left}
+.ms>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms>button::after{content:"\25BE";font-size:12px;color:var(--mut);flex:none}
+.msp{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:100%;width:max-content;max-width:90vw;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px}
+.msp[hidden]{display:none}
+.msp label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;font-size:14px;color:var(--tx);cursor:pointer;white-space:nowrap}
+.msp label:hover{background:var(--acbg)}
+.msp input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--ac)}
+.msp hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Monitoring Daily</h1>
+<p class="sub">Upload Sales Report (.xlsx) untuk menampilkan QR Payment Monitoring dan Cashless Performance per WH. Dari sini bisa Unduh Excel atau Kirim ke WhatsApp.</p>
+
+<div class="card">
+  <div id="drop2" class="drop"><b>Sales Report (.xlsx): klik atau seret file ke sini</b>Data QRIS, outlet unik, dan cashless per Reg/Sales dibaca dari Sales Report (kolom P, Q, T, V, W, Z, AA, AB). Bisa banyak file atau ZIP, tanggal berbeda otomatis jadi pilihan Harian / Mingguan / Bulanan.</div>
+  <input id="file2" type="file" multiple accept=".xlsx,.xls,.zip" hidden>
+  <div class="chips" id="chips2"></div>
+</div>
+
+<div class="row" style="margin-bottom:14px">
+  <button class="p" id="qm" disabled>QR Monitoring</button>
+  <button id="rs" disabled>Reset</button>
+</div>
+</main>
+<div class="ov" id="qsh" style="display:none;z-index:60"><div class="pnl" style="max-width:460px"><button class="cl" id="qsx" aria-label="Tutup">✕</button><div style="padding:22px 20px 20px"><div class="qsec" style="padding:0 34px 12px">Screenshot siap</div><img id="qim" alt="Screenshot QR Monitoring" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:14px;border:1px solid var(--gb)"><div class="qshr"><button class="wab" id="qshare" type="button" style="display:none">📲 Bagikan ke WhatsApp</button><a class="wab" id="qwl" target="_blank" rel="noopener" href="#">💬 Buka chat WA 0851-5666-9698</a><button class="gb" id="qsv" type="button">Simpan gambar</button><button class="gb" id="qcp" type="button">Salin gambar</button></div><div class="qhint">WhatsApp tidak mengizinkan halaman web mengirim gambar otomatis ke nomor tertentu. Di HP, pilih <b>Bagikan</b> lalu pilih kontak WhatsApp. Di komputer, buka chat ke 0851-5666-9698, lalu tempel (Ctrl+V) gambar yang disalin atau lampirkan gambar yang disimpan.</div></div></div></div>
+<div class="ov" id="qov" style="display:none"><div class="qwrap"><div class="qbar" style="gap:8px"><button class="wab" id="qxl" type="button">📊 Unduh Excel</button><button class="wab" id="qwa" type="button" title="Salin gambar &amp; buka WhatsApp (shortcut U)">📲 Kirim ke WhatsApp (U)</button></div><div class="pnl"><button class="cl" id="qx" aria-label="Tutup">✕</button><div id="qc"></div></div></div></div>
+<script>
+const BULAN={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,aug:7,ags:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
+
+let sfiles=[],sItems=[],unC=[],qrRows=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function loadSales(){
+  sItems=[];unC=[];qrRows=[];
+  for(const f of sfiles){
+    if(f.err){f.n=0;continue}
+    try{f.items=parseSales(f.raw);f.n=f.items.filter(x=>!x.qr).length;sItems=sItems.concat(f.items)}catch(x){f.items=[];f.n=0;f.err='Format Sales Report tidak dikenali'}
+  }
+  qrRows=sItems.filter(x=>x.qr); sItems=sItems.filter(x=>!x.qr);
+  if(sItems.length){
+    const cg={};
+    const dk=x=>x.date&&!isNaN(x.date)?x.date.toISOString().slice(0,10):'';
+    const cr=sItems.filter(x=>x.cash), multi=new Set(cr.map(dk)).size>1;
+    cr.forEach(x=>{const k=x.region+'|'+x.sales+'|'+dk(x);const o=cg[k]||(cg[k]={toko:'',region:x.region,sales:x.sales,amt:0,cls:'C',n:0,wh:x.wh,date:x.date});o.amt+=x.amt;o.n++});
+    Object.values(cg).forEach(o=>{o.toko='Cash '+o.region+(multi&&dk(o)?' \u00b7 '+dk(o).slice(8)+'/'+dk(o).slice(5,7):'')+' ('+o.n+' toko)'});
+    sItems=sItems.filter(x=>!x.cash).concat(Object.values(cg));
+  }
+  /* Monitoring Daily tidak memakai rekening koran: semua cash penjualan dianggap belum disetor (Cash On Hand) */
+  unC=sItems.filter(x=>x.cls==='C');
+}
+function render(){
+  $('chips2').innerHTML=sfiles.map(f=>`<span class="chip ${f.err?'err':''}">${esc(f.name)} \u00b7 ${f.err||f.n+' data'}</span>`).join('');
+  $('qm').disabled=!qrRows.length;
+  $('rs').disabled=!sfiles.length;
+  if($('qov').style.display!=='none'){if(qrRows.length)renderQR();else $('qov').style.display='none'}
+}
+async function addSales(list){
+  sfiles.push(...await expand(list)); loadSales(); render();
+  if(qrRows.length){renderQR();$('qov').style.display='flex'}
+}
+
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const p2=n=>String(n).padStart(2,'0');
+const fmtDT=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+const num=v=>typeof v==='number'?v:parseFloat(String(v||'0').replace(/,/g,''))||0;
+const dateOf=c=>{
+  if(!c) return null; const v=c.v;
+  if(typeof v==='number') return new Date(Math.round((v-25569)*864e5));
+  if(v instanceof Date) return v;
+  let m=String(v).match(/(\d{4})-(\d\d)-(\d\d)/); if(m) return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  m=String(v).match(/(\d\d)\/(\d\d)\/(\d{4})/); return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1])):null;
+};
+// Pemetaan kolom Sales Report -> kolom tabel BTM PELUNASAN (ubah di sini bila kolom berbeda)
+const BTM_COL={importCash:'P',arCash:'V',transfer:'Q',arTf:'W',qris:'T',debit:'AA',giro:'Z'};
+function parseSales(buf){
+  const wb=XLSX.read(buf,{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]];
+  const ref=XLSX.utils.decode_range(ws['!ref']); const out=[];
+  const v=(c,r)=>{const x=ws[c+r];return x?x.v:''};
+  for(let r=1;r<=ref.e.r+1;r++){
+    const toko=String(v('J',r)).trim(); if(!toko||/^customer name$/i.test(toko)) continue;
+    const q=num(v('Q',r)),t=num(v('T',r)),w=num(v('W',r)),z=num(v('Z',r)),aa=num(v('AA',r));
+    const reg=String(v('F',r)).trim(), sal=String(v('E',r)).trim();
+    const cash=Math.round(num(v('P',r))+num(v('V',r)));
+    const whn=String(v('H',r)).trim()||'-', dt=dateOf(ws['C'+r]);
+    out.push({qr:true,toko,region:reg,sales:sal,wh:whn,dep:String(v('B',r)).trim(),t:Math.round(t),cid:String(v('I',r)).trim(),date:dt,
+      p:Math.round(num(v('P',r))),v:Math.round(num(v('V',r))),q:Math.round(q),w:Math.round(w+z+aa+num(v('AB',r))),
+      bP:Math.round(num(v(BTM_COL.importCash,r))),bV:Math.round(num(v(BTM_COL.arCash,r))),bT:Math.round(num(v(BTM_COL.transfer,r))),bW:Math.round(num(v(BTM_COL.arTf,r))),bQ:Math.round(num(v(BTM_COL.qris,r))),bZ:Math.round(num(v(BTM_COL.debit,r))),bG:Math.round(num(v(BTM_COL.giro,r)))});
+    if(cash>0) out.push({toko,region:reg,sales:sal,amt:cash,cls:'C',cash:true,wh:whn,date:dt,row:r});
+    const amt=Math.round(q+t+w+z+aa); if(amt<=0) continue;
+    out.push({toko,region:reg,sales:sal,amt,cls:t>=amt-t?'Q':'N',row:r,date:dt,aa:Math.round(aa)});
+  }
+  return out;
+}
+const readText=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsText(f)});
+const readBuf=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsArrayBuffer(f)});
+async function expand(list){
+  const files=[];
+  for(const f of list){
+    const ext=f.name.split('.').pop().toLowerCase();
+    if(ext==='zip'){
+      try{
+        const z=await JSZip.loadAsync(await readBuf(f));
+        const ents=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX|\.)/.test(x.name)&&!/(^|\/)~\$/.test(x.name));
+        let n=0;
+        for(const x of ents){
+          const xe=x.name.split('.').pop().toLowerCase();
+          if(!['txt','csv','xlsx','xls'].includes(xe)) continue;
+          const e={name:f.name+' › '+x.name.split('/').pop(),ext:xe};
+          e.raw=(xe==='txt'||xe==='csv')?await x.async('string'):await x.async('arraybuffer');
+          files.push(e); n++;
+        }
+        if(!n) files.push({name:f.name,ext:'zip',err:'Tidak ada file txt/csv/xlsx di dalam ZIP'});
+      }catch(x){files.push({name:f.name,ext:'zip',err:'ZIP tidak bisa dibuka (rusak/berpassword)'})}
+      continue;
+    }
+    const e={name:f.name,ext};
+    try{
+      if(ext==='txt'||ext==='csv') e.raw=await readText(f); else e.raw=await readBuf(f);
+    }catch(x){e.err='Gagal dibaca'}
+    files.push(e);
+  }
+  return files;
+}
+function bindDrop(drop,inp,fn){
+  drop.onclick=()=>inp.click();
+  inp.onchange=()=>{fn([...inp.files]);inp.value=''};
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+  drop.addEventListener('drop',e=>fn([...e.dataTransfer.files]));
+}
+let qmode='D', qsel='', qLast='', qShot='', shotBlob=null, shotUrl='', qModel=null;
+function renderQR(){
+  const p=n=>String(n).padStart(2,'0'), HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const iso=d=>d.toISOString().slice(0,10), fd=d=>`${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)}/${d.getUTCFullYear()}`;
+  const mon=d=>new Date(+d-((d.getUTCDay()+6)%7)*864e5);
+  const okD=x=>x.date&&!isNaN(x.date), valid=qrRows.filter(okD), nDays=new Set(valid.map(x=>iso(x.date))).size;
+  if(nDays<=1)qmode='D'; const W=qmode==='W', MO=qmode==='M', MD=MO?'Bulanan':W?'Mingguan':'Harian', QTL=MO?'Outlet QR This Month':W?'Outlet QR This Week':'Outlet QR Today', BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const keyOf=x=>MO?iso(x.date).slice(0,7):W?iso(mon(x.date)):iso(x.date);
+  const keys=[...new Set(valid.map(keyOf))].sort().reverse();
+  if(!keys.includes(qsel)) qsel=keys[0]||'';
+  const rows=valid.length?valid.filter(x=>keyOf(x)===qsel):qrRows;
+  const whs={}, order=[];
+  rows.forEach(x=>{
+    const w=whs[x.wh]||(whs[x.wh]={regs:{},ro:[]}); if(!w.k){w.k=1;order.push(x.wh)}
+    const o=w.regs[x.region]||(w.regs[x.region]={region:x.region,sales:x.sales,amt:0,s:new Set()}); if(!w.ro.includes(x.region))w.ro.push(x.region);
+    if(x.t>0){o.amt+=x.t;o.s.add(x.cid||x.toko)}
+  });
+  Object.values(whs).forEach(w=>Object.values(w.regs).forEach(o=>o.n=o.s.size));
+  const nf=n=>Math.round(n).toLocaleString('id-ID');
+  let tn=0,ta=0;
+  const mx=Math.max(0,...Object.values(whs).flatMap(w=>Object.values(w.regs).map(o=>o.n)));
+  const label=MO?'Outlet terbanyak bulan ini':W?'Outlet terbanyak minggu ini':'Outlet terbanyak hari ini';
+  const mb=[], mp=[];
+  const blocks=order.map(k=>{
+    const w=whs[k], rs=w.ro.map(r=>w.regs[r]), sn=rs.reduce((a,o)=>a+o.n,0), sa=rs.reduce((a,o)=>a+o.amt,0); tn+=sn;ta+=sa;
+    mb.push({k,rs:rs.map(o=>({region:o.region,sales:o.sales,n:o.n,amt:o.amt})),sn,sa});
+    return `<div class="qk"><div class="qw"><i></i>${esc(k)}</div><div class="wrap"><table><thead><tr><th>Reg</th><th>Sales</th><th class="r">QRIS Transaction</th><th class="c">Outlet</th></tr></thead><tbody>${rs.map(o=>{const win=o.n>0&&o.n===mx;return `<tr class="${o.n?(win?'win':''):'z'}"><td><span class="rg">${esc(o.region)}</span>${win?'<span class="tr" title="Juara">\ud83c\udfc6</span>':''}</td><td>${esc(o.sales)}${win?`<div class="mis">${label} \u00b7 ${o.n} outlet QRIS</div>`:''}</td><td class="r">${o.n?`<span class="qf"><em>Rp</em><b>${nf(o.amt)}</b></span>`:''}</td><td class="c">${o.n?`<span class="bd">${o.n}</span>`:''}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Total Keseluruhan</td><td class="r"><span class="qf"><em>Rp</em><b>${nf(sa)}</b></span></td><td class="c"><span class="bd">${sn}</span></td></tr></tfoot></table></div></div>`;
+  }).join('');
+  const perf={};
+  rows.forEach(x=>{const f=perf[x.wh]||(perf[x.wh]={p:0,q:0,t:0,v:0,w:0});f.p+=x.p||0;f.q+=x.q||0;f.t+=x.t||0;f.v+=x.v||0;f.w+=x.w||0});
+  const inP=x=>!keys.length||(okD(x)&&keyOf(x)===qsel), rpf=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+  const dep=(rows.find(x=>x.dep)||{}).dep||'';
+  const cashless=order.map(k=>{
+    const f=perf[k], tot=f.p+f.q+f.t+f.v+f.w, coh=unC.filter(x=>x.wh===k&&inP(x)).reduce((a,x)=>a+x.amt,0), pct=tot>0?Math.round((tot-f.p-f.v)/tot*100):0;
+    mp.push({k,p:f.p,q:f.q,t:f.t,v:f.v,w:f.w,tot,coh,pct});
+    const r=(a,b,c)=>`<tr${c?` class="${c}"`:''}><td>${a}</td><td class="r">${b}</td></tr>`;
+    return `<div class="qk"><div class="qw"><i></i>${esc(k)}</div><div class="wrap"><table><thead><tr><th>Method</th><th class="r">Value</th></tr></thead><tbody>${r('Penjualan Tunai',rpf(f.p))}${r('Non Tunai',rpf(f.q))}${r('Qris',rpf(f.t))}${r('Piutang Tunai',rpf(f.v))}${r('Piutang Non Tunai',rpf(f.w))}${r('Total',rpf(tot),'tt')}${r('Cash On Hand',rpf(coh))}${r('Cashless',`<span class="bd">${pct}%</span>`,'cb')}</tbody></table></div></div>`;
+  }).join('');
+  let dTxt='', per='';
+  if(keys.length){
+    const kd=k=>new Date((k.length===7?k+'-01':k)+'T00:00:00Z'), days=new Set(rows.map(x=>iso(x.date))).size;
+    if(MO){const m=kd(qsel);dTxt=`${BLN[m.getUTCMonth()]} ${m.getUTCFullYear()} · ${days} hari data`}
+    else if(W){const m=kd(qsel), e=new Date(+m+6*864e5);dTxt=`${fd(m)} – ${fd(e)} · ${days} hari data`}
+    else dTxt=`${HR[kd(qsel).getUTCDay()]}, ${fd(kd(qsel))}`;
+    const opt=keys.map(k=>{const d=kd(k);const t=MO?`${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`:W?`Minggu ${fd(d)} – ${fd(new Date(+d+6*864e5))}`:`${HR[d.getUTCDay()]}, ${fd(d)}`;return `<option value="${k}"${k===qsel?' selected':''}>${t}</option>`}).join('');
+    per=nDays>1?`<div class="sgm"><button data-m="D" class="${W||MO?'':'on'}">Harian</button><button data-m="W" class="${W?'on':''}">Mingguan</button><button data-m="M" class="${MO?'on':''}">Bulanan</button></div><select class="qsel" id="qsel" aria-label="Pilih periode">${opt}</select>`:'';
+  }
+  qLast=dTxt;
+  qModel={W,mode:MD,qtl:QTL,dTxt,tn,ta,mx,label,dep,mb,mp,ds:rows.map(x=>({d:okD(x)?Math.floor(+x.date/864e5)+25569:'',wh:x.wh,reg:x.region,sales:x.sales,cid:x.cid||'',toko:x.toko||'',p:x.p||0,q:x.q||0,t:x.t||0,v:x.v||0,w:x.w||0,dep:x.dep||''}))};
+  const amt=ta.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const ban=top=>`<div class="qtb${top?'':' b'}"><div class="qtl">Total Outlet QRIS${top&&dTxt?' · '+dTxt:''}</div><div class="qtn">${tn}</div><div class="qta">Rp ${amt}</div></div>`;
+  qShot=ban(true)+`<div class="qg">${blocks}</div>`+(cashless?`<div class="qsec"><span>${MD}</span>Cashless Performance${dep?' AMO '+esc(dep):''}</div><div class="qg">${cashless}</div>`:'');
+  $('qc').innerHTML=`<div class="qh"><div class="qt"><span>Dashboard · ${MD}</span>QR Payment Monitoring</div><div class="qb"><div class="qn">${tn}</div><div><div class="qs">${QTL}</div><div class="qa">Rp ${ta.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div></div></div><div class="qdw">${dTxt?`<span class="qd">${dTxt}</span>`:''}</div>${per?`<div class="qctl">${per}</div>`:''}<div class="qg">${blocks}</div>${MO?'<div class="qnote">Bulanan: satu outlet dihitung sekali walau bertransaksi QRIS beberapa hari; nominal dijumlahkan seluruh hari dalam bulan kalender itu.</div>':W?'<div class="qnote">Mingguan: satu outlet dihitung sekali walau bertransaksi QRIS beberapa hari; nominal dijumlahkan seluruh hari dalam minggu itu (Senin–Minggu).</div>':''}${cashless?`<div class="qsec"><span>${MD}</span>Cashless Performance${dep?' AMO '+esc(dep):''}</div><div class="qg">${cashless}</div>`:''}`;
+}
+// ---------- QR Monitoring: ekspor Excel (meniru tampilan dashboard) ----------
+function qrParts(m){
+  const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const CL=n=>String.fromCharCode(64+n);
+  const BG='141A2E',CARD='1E2438',LINE='2F3752',TX='F3F6FB',MU='8E99B3',DIM='6F7992',BAN='262C48',TOT='27304F',BLUE='6C63FF',GOLD='FFC21A',GROW='4A4220',GTX='4A2C00';
+  const RP='_("Rp"* #,##0_)', RPZ='_("Rp"* #,##0_);_("Rp"* -#,##0_);', NZ='0;-0;';
+  const NR=m.ds.length+1, R=c=>`'Data Source'!$${c}$2:$${c}$${NR}`, Q=t=>String(t).replace(/"/g,'""');
+  const tots=[];
+  const fonts=[],fills=[],borders=[],xfs=[],nfs=[],mk={f:{},fl:{},b:{},x:{},n:{}};
+  const reg=(arr,key,xml)=>mk[key][xml]!==undefined?mk[key][xml]:(mk[key][xml]=arr.push(xml)-1);
+  reg(fonts,'f','<font><sz val="11"/><name val="Segoe UI"/></font>');
+  reg(fills,'fl','<fill><patternFill patternType="none"/></fill>');
+  reg(fills,'fl','<fill><patternFill patternType="gray125"/></fill>');
+  reg(borders,'b','<border><left/><right/><top/><bottom/><diagonal/></border>');
+  reg(xfs,'x','<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+  const S=o=>{
+    const f=reg(fonts,'f',`<font>${o.b?'<b/>':''}<sz val="${o.sz||11}"/><color rgb="FF${o.c||TX}"/><name val="Segoe UI"/></font>`);
+    const fl=o.bg===0?0:reg(fills,'fl',`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.bg||BG}"/><bgColor indexed="64"/></patternFill></fill>`);
+    const sd=(t,c)=>c?`<${t} style="thin"><color rgb="FF${c}"/></${t}>`:`<${t}/>`;
+    const bd=reg(borders,'b',`<border><left/><right/>${sd('top',o.tt)}${sd('bottom',o.bt)}<diagonal/></border>`);
+    const nf=o.nf?(mk.n[o.nf]!==undefined?mk.n[o.nf]:(mk.n[o.nf]=164+nfs.push(o.nf)-1)):0;
+    return reg(xfs,'x',`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="${bd}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${o.h||'left'}" vertical="${o.v||'center'}"${o.wrap?' wrapText="1"':''}${o.ind?` indent="${o.ind}"`:''}/></xf>`);
+  };
+  const sBG=S({bg:BG});
+  let rows={},mer=[],ht={};
+  const cell=(r,c,v,s)=>{
+    const ref=CL(c)+r; let x;
+    if(v===undefined||v===null||v==='') x=`<c r="${ref}" s="${s}"/>`;
+    else if(v&&v.f!==undefined) x=typeof v.v==='number'?`<c r="${ref}" s="${s}"><f>${X(v.f)}</f><v>${v.v}</v></c>`:`<c r="${ref}" s="${s}" t="str"><f>${X(v.f)}</f><v>${X(v.v)}</v></c>`;
+    else if(typeof v==='number') x=`<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+    else if(Array.isArray(v)) x=`<c r="${ref}" s="${s}" t="inlineStr"><is>${v.map(q=>`<r><rPr>${q.b?'<b/>':''}<sz val="${q.sz||11}"/><color rgb="FF${q.c||TX}"/><rFont val="Segoe UI"/></rPr><t xml:space="preserve">${X(q.t)}</t></r>`).join('')}</is></c>`;
+    else x=`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+    (rows[r]||(rows[r]={}))[c]=x;
+  };
+  const span=(r,c1,c2,v,s,r2)=>{
+    r2=r2||r;
+    for(let y=r;y<=r2;y++)for(let x=c1;x<=c2;x++)cell(y,x,(y===r&&x===c1)?v:'',s);
+    if(c2>c1||r2>r)mer.push(`${CL(c1)}${r}:${CL(c2)}${r2}`);
+  };
+  const W=m.W, per=m.mode.toUpperCase();
+  // ----- header
+  ht[1]=10; ht[2]=22; ht[3]=26; ht[4]=26; ht[5]=10;
+  span(2,2,5,'DASHBOARD · '+per,S({sz:9,b:1,c:MU,v:'bottom'}));
+  span(3,2,5,'QR Payment Monitoring',S({sz:24,b:1,v:'top'}),4);
+  ht[6]=26; ht[7]=10;
+  if(m.dTxt) span(6,2,3,m.dTxt,S({sz:11,b:1,bg:'2A3150',h:'center'}));
+  let r=8;
+  const colsAt=[2,7];
+  // ----- tabel per branch
+  const sHd=(h)=>S({sz:9,b:1,c:MU,bg:CARD,bt:LINE,h});
+  for(let i=0;i<m.mb.length;i+=2){
+    const pair=[m.mb[i],m.mb[i+1]];
+    ht[r]=28; ht[r+1]=20;
+    let maxN=0;
+    pair.forEach((b,j)=>{
+      if(!b) return; const c=colsAt[j];
+      span(r,c,c+3,[{t:'● ',c:'8B7BFF'},{t:b.k,b:1}],S({bg:CARD,sz:12}));
+      cell(r+1,c,'REG',sHd('center'));cell(r+1,c+1,'SALES',sHd('left'));cell(r+1,c+2,'QRIS TRANSACTION',sHd('right'));cell(r+1,c+3,'OUTLET',sHd('center'));
+      b.rs.forEach((o,k)=>{
+        const y=r+2+k, win=o.n>0&&o.n===m.mx, zero=!o.n, rb=win?GROW:CARD, fg=zero?DIM:TX;
+        ht[y]=win?42:26;
+        cell(y,c,win?o.region+' 🏆':o.region,S({sz:10,b:1,c:win?GTX:(zero?MU:'D5DBEA'),bg:win?GOLD:'3A4260',bt:LINE,h:'center'}));
+        cell(y,c+1,win?[{t:o.sales,b:1},{t:'\n'+m.label+' · '+o.n+' outlet QRIS',b:1,sz:9,c:'F59E0B'}]:o.sales,S({c:fg,b:win,bg:rb,bt:LINE,wrap:1}));
+        cell(y,c+2,{f:`SUMIFS(${R('I')},${R('B')},"${Q(b.k)}",${R('C')},"${Q(o.region)}",${R('I')},">0")`,v:Math.round(o.amt)},S({b:1,c:TX,bg:rb,bt:LINE,nf:RPZ,h:'right'}));
+        cell(y,c+3,{f:`SUMIFS(${R('N')},${R('B')},"${Q(b.k)}",${R('C')},"${Q(o.region)}")`,v:o.n},S({sz:12,b:1,c:win?GTX:'FFFFFF',bg:o.n?(win?GOLD:BLUE):rb,bt:LINE,nf:NZ,h:'center'}));
+      });
+      const y=r+2+b.rs.length; ht[y]=34;
+      span(y,c,c+1,'Total Keseluruhan',S({b:1,bg:TOT,tt:LINE}));
+      const a=CL(c+2),n=CL(c+3);
+      cell(y,c+2,{f:`SUM(${a}${r+2}:${a}${y-1})`,v:Math.round(b.sa)},S({sz:12,b:1,bg:TOT,tt:LINE,nf:RP,h:'right'}));
+      cell(y,c+3,{f:`SUM(${n}${r+2}:${n}${y-1})`,v:b.sn},S({sz:16,b:1,bg:BLUE,tt:LINE,h:'center'}));
+      tots.push({a:a+y,n:n+y});
+      maxN=Math.max(maxN,b.rs.length);
+    });
+    r=r+2+maxN+1; ht[r]=12; r++;
+  }
+  span(2,7,7,{f:tots.map(t=>t.n).join('+'),v:m.tn},S({sz:38,b:1,c:'8B7BFF',bg:BAN,h:'center'}),4);
+  span(2,8,10,m.qtl.toUpperCase(),S({sz:9,b:1,c:MU,bg:BAN,v:'bottom',ind:1}));
+  span(3,8,10,{f:tots.map(t=>t.a).join('+'),v:m.ta},S({sz:16,b:1,bg:BAN,v:'top',ind:1,nf:'"Rp "#,##0.00',h:'left'}),4);
+  // ----- cashless performance
+  if(m.mp.length){
+    ht[r]=20; ht[r+1]=30;
+    span(r,2,10,per,S({sz:9,b:1,c:MU,h:'center',v:'bottom'}));
+    span(r+1,2,10,'Cashless Performance'+(m.dep?' AMO '+m.dep:''),S({sz:16,b:1,h:'center'}));
+    r+=2; ht[r]=8; r++;
+    for(let i=0;i<m.mp.length;i+=2){
+      const pair=[m.mp[i],m.mp[i+1]]; ht[r]=28; ht[r+1]=20;
+      pair.forEach((f,j)=>{
+        if(!f) return; const c=colsAt[j];
+        span(r,c,c+3,[{t:'● ',c:'8B7BFF'},{t:f.k,b:1}],S({bg:CARD,sz:12}));
+        span(r+1,c,c+1,'METHOD',sHd('left')); span(r+1,c+2,c+3,'VALUE',sHd('right'));
+        const vc=CL(c+2), r0=r+2, sf=col=>`SUMIFS(${R(col)},${R('B')},"${Q(f.k)}")`;
+        const L=[['Penjualan Tunai',{f:sf('G'),v:f.p}],['Non Tunai',{f:sf('H'),v:f.q}],['Qris',{f:sf('I'),v:f.t}],['Piutang Tunai',{f:sf('J'),v:f.v}],['Piutang Non Tunai',{f:sf('K'),v:f.w}],['Total',{f:`SUM(${vc}${r0}:${vc}${r0+4})`,v:f.tot},1],['Cash On Hand',f.coh]];
+        L.forEach((x,k)=>{
+          const y=r+2+k; ht[y]=26;
+          span(y,c,c+1,x[0],S({b:x[2],bg:CARD,bt:LINE,tt:x[2]?MU:0}));
+          span(y,c+2,c+3,typeof x[1]==='number'?Math.round(x[1]):x[1],S({b:x[2],bg:CARD,bt:LINE,tt:x[2]?MU:0,nf:RP,h:'right'}));
+        });
+        const y=r+2+L.length; ht[y]=34;
+        span(y,c,c+1,'Cashless',S({sz:12,b:1,bg:'3B4A9A'}));
+        span(y,c+2,c+3,{f:`IF(${vc}${r0+5}>0,ROUND((${vc}${r0+5}-${vc}${r0}-${vc}${r0+3})/${vc}${r0+5},2),0)`,v:f.pct/100},S({sz:16,b:1,bg:BLUE,nf:'0%',h:'right'}));
+      });
+      r=r+2+8+1; ht[r]=12; r++;
+    }
+  }
+  const last=r;
+  // ----- XML
+  const colW=[2.5,9,34,24,11,3,9,34,24,11,2.5];
+  const colsXml=colW.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1" style="${sBG}"/>`).join('')+`<col min="12" max="40" width="9" style="${sBG}"/>`;
+  let sd='';
+  for(let y=1;y<=last;y++){
+    const cs=rows[y]||{};
+    sd+=`<row r="${y}" s="${sBG}" customFormat="1"${ht[y]?` ht="${ht[y]}" customHeight="1"`:''}>`+Object.keys(cs).map(Number).sort((a,b)=>a-b).map(c=>cs[c]).join('')+'</row>';
+  }
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main', RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const sheet=H+`<worksheet xmlns="${NS}" xmlns:r="${RN}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:K${last}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${colsXml}</cols><sheetData>${sd}</sheetData><mergeCells count="${mer.length}">${mer.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  // ----- sheet 2: Data Source (sumber rumus dashboard)
+  const sH=S({sz:10,b:1,c:'FFFFFF',bg:'1F3A78',h:'center',wrap:1,bt:'BFBFBF'}), sT=S({c:'1B2430',bg:0,bt:'E2E6EC'}), sD=S({c:'1B2430',bg:0,bt:'E2E6EC',nf:'dd/mm/yyyy',h:'center'}), sN=S({c:'1B2430',bg:0,bt:'E2E6EC',nf:'#,##0;-#,##0;0',h:'right'}), sC=S({c:'1B2430',bg:0,bt:'E2E6EC',h:'center'});
+  const heads=['Tanggal','Warehouse','REG','Sales','Customer ID','Customer Name','Penjualan Tunai','Non Tunai','Qris','Piutang Tunai','Piutang Non Tunai','Depo','Outlet Key','Hitung Outlet','Toko Key','Toko Non Tunai','Toko Piutang Non Tunai','Toko QRIS','Ada Transaksi','Toko Unik (Semua)'];
+  let dsd=`<row r="1" ht="32" customHeight="1">`+heads.map((h,k)=>`<c r="${CL(k+1)}1" s="${sH}" t="inlineStr"><is><t>${X(h)}</t></is></c>`).join('')+'</row>';
+  const seen={},sn={P:{},Q:{},R:{},T:{}};
+  const tx=(c,r,v,st)=>v===''||v==null?`<c r="${c}${r}" s="${st}"/>`:`<c r="${c}${r}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  m.ds.forEach((d,k)=>{
+    const y=k+2, key=d.t>0?(d.cid||d.toko):'', uk=d.wh+'|'+d.reg+'|'+key;
+    const flag=key&&!seen[uk]?1:0; if(flag) seen[uk]=1;
+    const tkey=d.cid||d.toko, any=(d.q>0||d.w>0||d.t>0)?1:0, ft=any&&!sn.T[d.wh+'|'+tkey]?1:0; if(ft) sn.T[d.wh+'|'+tkey]=1;
+    const tk=`<c r="O${y}" s="${sT}" t="str"><f>${X(`IF(E${y}<>"",E${y},F${y})`)}</f><v>${X(tkey)}</v></c>`;
+    const fl=(L,col,val,yy)=>{const f=val>0&&!sn[L][d.wh+'|'+tkey]?1:0; if(f) sn[L][d.wh+'|'+tkey]=1;
+      return `<c r="${L}${yy}" s="${sC}"><f>${X(`IF(AND(O${yy}<>"",${col}${yy}>0),IF(COUNTIFS(B$2:B${yy},B${yy},O$2:O${yy},O${yy},${col}$2:${col}${yy},">0")=1,1,0),0)`)}</f><v>${f}</v></c>`};
+    dsd+=`<row r="${y}">`+(d.d===''?`<c r="A${y}" s="${sD}"/>`:`<c r="A${y}" s="${sD}"><v>${d.d}</v></c>`)
+      +tx('B',y,d.wh,sT)+tx('C',y,d.reg,sC)+tx('D',y,d.sales,sT)+tx('E',y,d.cid,sT)+tx('F',y,d.toko,sT)
+      +[['G',d.p],['H',d.q],['I',d.t],['J',d.v],['K',d.w]].map(a=>`<c r="${a[0]}${y}" s="${sN}"><v>${a[1]}</v></c>`).join('')
+      +tx('L',y,d.dep,sT)
+      +`<c r="M${y}" s="${sT}" t="str"><f>${X(`IF(I${y}>0,IF(E${y}<>"",E${y},F${y}),"")`)}</f><v>${X(key)}</v></c>`
+      +`<c r="N${y}" s="${sC}"><f>${X(`IF(M${y}="",0,IF(COUNTIFS(B$2:B${y},B${y},C$2:C${y},C${y},M$2:M${y},M${y})=1,1,0))`)}</f><v>${flag}</v></c>`
+      +tk+fl('P','H',d.q,y)+fl('Q','K',d.w,y)+fl('R','I',d.t,y)
+      +`<c r="S${y}" s="${sC}"><f>${X(`IF(OR(H${y}>0,K${y}>0,I${y}>0),1,0)`)}</f><v>${any}</v></c>`
+      +`<c r="T${y}" s="${sC}"><f>${X(`IF(S${y}=1,IF(COUNTIFS(B$2:B${y},B${y},O$2:O${y},O${y},S$2:S${y},1)=1,1,0),0)`)}</f><v>${ft}</v></c></row>`;
+  });
+  const dw=[12,20,8,30,14,36,17,15,15,15,17,14,16,13,14,14,16,12,13,16];
+  const sheet2=H+`<worksheet xmlns="${NS}"><dimension ref="A1:T${NR}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${dw.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${dsd}</sheetData><autoFilter ref="A1:T${NR}"/><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/></worksheet>`;
+
+  // ----- sheet 3: Total Summary (Non Tunai, Piutang Non Tunai, QRIS: di bawah / di atas batas 10 juta)
+  rows={};mer=[];ht={};
+  const TH=10000000;
+  const CATS=[['Non Tunai','H','q','P'],['Piutang Non Tunai','K','w','Q'],['QRIS','I','t','R']];
+  const stN=(wh,key)=>{const z=new Set();m.ds.forEach(d=>{if(wh&&d.wh!==wh)return;if(key?d[key]>0:(d.q>0||d.w>0||d.t>0))z.add(d.wh+'|'+(d.cid||d.toko))});return z.size};
+  const agg=(wh,key,lo)=>{let n=0,a=0;m.ds.forEach(d=>{if(wh&&d.wh!==wh)return;const x=d[key];if(!(x>0))return;if(lo?x<TH:x>=TH){n++;a+=x}});return {n,a}};
+  ht[1]=10;ht[2]=22;ht[3]=32;ht[4]=22;ht[5]=10;ht[6]=26;ht[7]=22;ht[8]=12;
+  span(2,2,9,'TOTAL SUMMARY · '+per,S({sz:9,b:1,c:MU,v:'bottom'}));
+  span(3,2,9,'Non Tunai · Piutang Non Tunai · QRIS',S({sz:22,b:1,v:'top'}));
+  if(m.dTxt) span(4,2,9,'Periode: '+m.dTxt,S({sz:11,b:1,c:MU}));
+  span(6,2,3,'Batas nominal per transaksi',S({sz:10,b:1,c:MU,bg:CARD,ind:1}));
+  cell(6,4,TH,S({sz:12,b:1,c:GOLD,bg:CARD,nf:RP,h:'right'}));
+  span(7,2,9,'Satu baris di sheet Data Source = satu transaksi (outlet per hari). Total Toko = jumlah toko unik (Customer ID) yang bertransaksi. Ubah angka batas di sel D6, semua angka ikut terhitung ulang.',S({sz:9,c:DIM}));
+  let r3=9;
+  const sGH=(bg)=>S({sz:9,b:1,c:bg?GTX:MU,bg:bg?GOLD:CARD,bt:LINE,h:'center'});
+  [...m.mb.map(b=>b.k),null].forEach(wh=>{
+    const wp=wh?`${R('B')},"${Q(wh)}",`:'';
+    ht[r3]=28;ht[r3+1]=22;ht[r3+2]=20;
+    span(r3,2,9,[{t:'● ',c:'8B7BFF'},{t:wh||'TOTAL SEMUA WAREHOUSE',b:1}],S({bg:CARD,sz:12}));
+    span(r3+1,2,2,'KATEGORI',sHd('left'),r3+2);
+    span(r3+1,3,4,'DI BAWAH 10 JUTA',sGH(0));span(r3+1,5,6,'10 JUTA KE ATAS',sGH(1));span(r3+1,7,8,'TOTAL',sGH(0));span(r3+1,9,9,'TOTAL TOKO',sGH(0),r3+2);
+    ['JML TRX','NOMINAL','JML TRX','NOMINAL','JML TRX','NOMINAL'].forEach((t,k)=>cell(r3+2,3+k,t,sHd(k%2?'right':'center')));
+    const y0=r3+3;
+    CATS.forEach((c,k)=>{
+      const y=y0+k, col=R(c[1]), lo=agg(wh,c[2],1), hi=agg(wh,c[2],0); ht[y]=26;
+      const sN=(bg)=>S({b:1,bg,bt:LINE,nf:'#,##0',h:'center'}), sA=(bg)=>S({b:1,bg,bt:LINE,nf:RP,h:'right'});
+      cell(y,2,c[0],S({b:1,bg:CARD,bt:LINE,ind:1}));
+      cell(y,3,{f:`COUNTIFS(${wp}${col},">0",${col},"<"&$D$6)`,v:lo.n},sN(CARD));
+      cell(y,4,{f:`SUMIFS(${col},${wp}${col},">0",${col},"<"&$D$6)`,v:Math.round(lo.a)},sA(CARD));
+      cell(y,5,{f:`COUNTIFS(${wp}${col},">="&$D$6)`,v:hi.n},sN(GROW));
+      cell(y,6,{f:`SUMIFS(${col},${wp}${col},">="&$D$6)`,v:Math.round(hi.a)},sA(GROW));
+      cell(y,7,{f:`C${y}+E${y}`,v:lo.n+hi.n},sN(CARD));
+      cell(y,8,{f:`D${y}+F${y}`,v:Math.round(lo.a+hi.a)},sA(CARD));
+      cell(y,9,{f:wh?`SUMIFS(${R(c[3])},${R('B')},"${Q(wh)}")`:`SUM(${R(c[3])})`,v:stN(wh,c[2])},sN(CARD));
+    });
+    const yt=y0+CATS.length; ht[yt]=32;
+    const T=(a)=>CATS.reduce((z,c)=>{const l=agg(wh,c[2],1),h=agg(wh,c[2],0);return z+(a==='cl'?l.n:a==='al'?l.a:a==='ch'?h.n:a==='ah'?h.a:0)},0);
+    const tv=[T('cl'),T('al'),T('ch'),T('ah')]; tv.push(tv[0]+tv[2],tv[1]+tv[3]);
+    cell(yt,2,'Total',S({sz:12,b:1,bg:TOT,tt:LINE,ind:1}));
+    ['C','D','E','F','G','H'].forEach((L,k)=>cell(yt,3+k,{f:`SUM(${L}${y0}:${L}${yt-1})`,v:Math.round(tv[k])},S({sz:12,b:1,bg:k===2||k===3?'5A4F1A':TOT,tt:LINE,nf:k%2?RP:'#,##0',h:k%2?'right':'center'})));
+    cell(yt,9,{f:wh?`SUMIFS(${R('T')},${R('B')},"${Q(wh)}")`:`SUM(${R('T')})`,v:stN(wh,null)},S({sz:12,b:1,bg:BLUE,tt:LINE,nf:'#,##0',h:'center'}));
+    r3=yt+1; ht[r3]=12; r3++;
+  });
+  const last3=r3;
+  let sd3='';
+  for(let y=1;y<=last3;y++){
+    const cs=rows[y]||{};
+    sd3+=`<row r="${y}" s="${sBG}" customFormat="1"${ht[y]?` ht="${ht[y]}" customHeight="1"`:''}>`+Object.keys(cs).map(Number).sort((a,b)=>a-b).map(c=>cs[c]).join('')+'</row>';
+  }
+  const colW3=[2.5,30,12,22,12,22,12,22,13,2.5];
+  const cols3=colW3.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1" style="${sBG}"/>`).join('')+`<col min="11" max="40" width="9" style="${sBG}"/>`;
+  const sheet3=H+`<worksheet xmlns="${NS}" xmlns:r="${RN}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:J${last3}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${cols3}</cols><sheetData>${sd3}</sheetData><mergeCells count="${mer.length}">${mer.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const stylesF=H+`<styleSheet xmlns="${NS}">${nfs.length?`<numFmts count="${nfs.length}">${nfs.map((c,i)=>`<numFmt numFmtId="${164+i}" formatCode="${X(c).replace(/"/g,'&quot;')}"/>`).join('')}</numFmts>`:''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const P='http://schemas.openxmlformats.org/package/2006/';
+  return {
+    '[Content_Types].xml':H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${RN}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':H+`<workbook xmlns="${NS}" xmlns:r="${RN}"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="QR Monitoring" sheetId="1" r:id="rId1"/><sheet name="Total Summary" sheetId="3" r:id="rId4"/><sheet name="Data Source" sheetId="2" r:id="rId3"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">'Data Source'!$A$1:$T$${NR}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`,
+    'xl/_rels/workbook.xml.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${RN}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RN}/styles" Target="styles.xml"/><Relationship Id="rId3" Type="${RN}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId4" Type="${RN}/worksheet" Target="worksheets/sheet3.xml"/></Relationships>`,
+    'xl/styles.xml':stylesF,
+    'xl/worksheets/sheet1.xml':sheet,
+    'xl/worksheets/sheet2.xml':sheet2,
+    'xl/worksheets/sheet3.xml':sheet3
+  };
+}
+async function qrXlsx(m){
+  const z=new JSZip(), parts=qrParts(m);
+  Object.keys(parts).forEach(k=>z.file(k,parts[k],{createFolders:false}));
+  return z.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+}
+const xlQRName=()=>shotName().replace(/\.png$/,'.xlsx');
+function qrDownload(){
+  if(!qModel){renderQR()} const m=qModel; if(!m) return;
+  const name=xlQRName();
+  qrXlsx(m).then(buf=>saveFile(name,buf).then(ok=>{
+    if(ok) return;
+    const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  })).catch(e=>alert('Gagal membuat file Excel QR Monitoring: '+(e&&e.message||e)));
+}
+
+async function saveFile(name,data){
+  try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:name,data});return true}}
+  catch(e){if(e&&e.code==='declined')return true}
+  /* di dalam menu (iframe): unduhan diteruskan ke halaman utama supaya tidak diblokir browser */
+  if(window.parent&&window.parent!==window){
+    try{
+      const buf=data instanceof Blob?await data.arrayBuffer():data;
+      const type=(data&&data.type)||(/\.xlsx$/i.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'image/png');
+      window.parent.postMessage({kind:'arSave',filename:name,type,data:buf},'*',[buf]);return true;
+    }catch(e){}
+  }
+  return false;
+}
+const shotName=()=>'qr-monitoring-'+(qLast.replace(/[^0-9A-Za-z]+/g,'-').replace(/^-|-$/g,'')||'hari-ini')+'.png';
+const WA_PHONE='6285156669698';
+function copyViaParent(blob){
+  /* iframe srcdoc kadang dilarang memakai clipboard: minta halaman utama menyalinnya */
+  return new Promise(ok=>{
+    if(!window.parent||window.parent===window){ok(false);return}
+    const id='q'+Date.now()+Math.random();
+    let t=null;
+    const done=v=>{clearTimeout(t);window.removeEventListener('message',fn);ok(v)};
+    const fn=ev=>{const d=ev.data;if(d&&d.kind==='arCopyImgRes'&&d.id===id)done(!!d.ok)};
+    t=setTimeout(()=>done(false),4000);
+    window.addEventListener('message',fn);
+    blob.arrayBuffer().then(buf=>window.parent.postMessage({kind:'arCopyImg',id,data:buf},'*',[buf]),()=>done(false));
+  });
+}
+async function copyShot(blob){
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return true}catch(e){}
+  try{return await copyViaParent(blob)}catch(e){return false}
+}
+async function snap(){
+  const btn=$('qwa'); if(!btn||btn.disabled) return;
+  const old=btn.innerHTML; btn.disabled=true; btn.textContent='Membuat screenshot…';
+  try{
+    const host=document.createElement('div'); host.className='shot'; host.style.cssText='position:fixed;left:-12000px;top:0;width:1000px';
+    host.innerHTML=qShot; document.body.appendChild(host);
+    await new Promise(r=>setTimeout(r,80));
+    const cv=await html2canvas(host,{scale:2,backgroundColor:'#ecf1f9',useCORS:true,logging:false,width:1000,windowWidth:1000,height:host.scrollHeight,windowHeight:host.scrollHeight});
+    host.remove();
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!blob) throw new Error('kosong');
+    shotBlob=blob; if(shotUrl)URL.revokeObjectURL(shotUrl); shotUrl=URL.createObjectURL(blob);
+    $('qim').src=shotUrl;
+    const cap='QR Monitoring & Cashless Performance'+(qLast?' – '+qLast:'');
+    $('qwl').href='https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(cap);
+    btn.textContent='Menyalin gambar…';
+    if(await copyShot(blob)){
+      /* gambar sudah ada di clipboard: buka WhatsApp Web, tinggal Ctrl+V */
+      const url='https://web.whatsapp.com/send?phone='+WA_PHONE+'&text='+encodeURIComponent(cap);
+      if(window.parent&&window.parent!==window) window.parent.postMessage({kind:'qrWaGo',url},'*');
+      else window.open(url,'_blank');
+    }else{
+      /* clipboard ditolak browser: tampilkan pilihan manual seperti sebelumnya */
+      let canShare=false; try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],shotName(),{type:'image/png'})]}))}catch(e){}
+      $('qshare').style.display=canShare?'':'none';
+      $('qsh').style.display='flex';
+    }
+  }catch(e){alert('Gagal membuat screenshot. Coba lagi.');document.querySelectorAll('.shot').forEach(n=>n.remove())}
+  finally{btn.disabled=false;btn.innerHTML=old}
+}
+$('qwa').onclick=snap;
+/* Shortcut U (dari halaman utama): buka menu QR Monitoring lalu langsung Kirim ke WhatsApp */
+window.addEventListener('message',async ev=>{
+  const m=ev.data; if(!m||m.kind!=='hotkeyQrWa') return;
+  const noData=()=>{try{window.parent.postMessage({kind:'qrWaNoData'},'*')}catch(e){}};
+  if($('qm').disabled){noData();return}
+  try{renderQR();$('qov').style.display='flex'}catch(e){noData();return}
+  try{window.focus()}catch(e){}
+  await snap();
+});
+$('qsx').onclick=()=>{$('qsh').style.display='none'};
+$('qsh').addEventListener('click',e=>{if(e.target===$('qsh'))$('qsh').style.display='none'});
+$('qshare').onclick=async()=>{
+  try{await navigator.share({files:[new File([shotBlob],shotName(),{type:'image/png'})],title:'QR Monitoring',text:'QR Monitoring & Cashless Performance'+(qLast?' – '+qLast:'')})}
+  catch(e){if(!e||e.name!=='AbortError')alert('Berbagi tidak tersedia di tampilan ini. Gunakan Simpan gambar atau Salin gambar.')}
+};
+$('qsv').onclick=async()=>{
+  if(await saveFile(shotName(),shotBlob)) return;
+  const a=document.createElement('a');a.href=shotUrl;a.download=shotName();document.body.appendChild(a);a.click();a.remove();
+};
+$('qcp').onclick=async()=>{
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);$('qcp').textContent='Tersalin ✓';setTimeout(()=>$('qcp').textContent='Salin gambar',1600)}
+  catch(e){alert('Browser tidak mengizinkan salin gambar. Gunakan Simpan gambar.')}
+};
+$('qc').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){qmode=b.dataset.m;qsel='';renderQR()}});
+$('qc').addEventListener('change',e=>{if(e.target.id==='qsel'){qsel=e.target.value;renderQR()}});
+$('qov').addEventListener('click',e=>{if(e.target===$('qov'))$('qov').style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('qsh').style.display!=='none')$('qsh').style.display='none';else $('qov').style.display='none'}});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||(e.key!=='u'&&e.key!=='U')) return;
+  const t=e.target; if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  e.preventDefault();
+  if($('qm').disabled){try{window.parent.postMessage({kind:'qrWaNoData'},'*')}catch(x){}return}
+  renderQR();$('qov').style.display='flex';snap();
+});
+
+
+bindDrop($('drop2'),$('file2'),addSales);
+$('qm').onclick=()=>{renderQR();$('qov').style.display='flex'};
+$('rs').onclick=()=>{sfiles=[];loadSales();render()};
+render();
+try{window.parent.postMessage({kind:'dailyReady'},'*')}catch(e){}
+
+<\/script>
+</body>
+</html>
+</script>
+<script>
+(function(){
+  var F=document.getElementById('dailyFrame'),BX=document.getElementById('daily'),CAP=document.getElementById('cap'),
+      BQ=document.getElementById('mnQ'),BD=document.getElementById('mnD'),loaded=false,ready=false,pending=null;
+  function note(t,ms){try{if(typeof toast==='function'){toast(t,ms||9000);return}}catch(e){}alert(t.replace(/<[^>]+>/g,''))}
+  function load(){
+    if(loaded) return; loaded=true;
+    var raw=document.getElementById('dailySource').textContent;
+    F.srcdoc=raw.replace(/<\\\/script/g,'</script');
+  }
+  function show(v){
+    var d=v==='daily';
+    CAP.style.display=d?'none':'';BX.style.display=d?'block':'none';
+    BQ.className=d?'':'on';BD.className=d?'on':'';
+    BQ.setAttribute('aria-selected',String(!d));BD.setAttribute('aria-selected',String(d));
+    if(d)load(); else window.dispatchEvent(new Event('resize'));
+  }
+  BQ.addEventListener('click',function(){show('qris')});
+  BD.addEventListener('click',function(){show('daily')});
+  /* Shortcut U: buka Monitoring Daily lalu langsung Kirim ke WhatsApp */
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey||(e.key!=='u'&&e.key!=='U')||document.body.classList.contains('locked')) return;
+    var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    e.preventDefault();show('daily');
+    var m={kind:'hotkeyQrWa'};
+    if(ready&&F.contentWindow){try{F.contentWindow.focus()}catch(x){}F.contentWindow.postMessage(m,'*')}else pending=m;
+  });
+  window.addEventListener('message',async function(ev){
+    if(!F||ev.source!==F.contentWindow) return;
+    var m=ev.data;if(!m) return;
+    if(m.kind==='dailyReady'){ready=true;if(pending){var p=pending;pending=null;F.contentWindow.postMessage(p,'*')}}
+    else if(m.kind==='arSave'&&m.filename){
+      try{
+        var url=URL.createObjectURL(new Blob([m.data],{type:m.type||'application/octet-stream'}));
+        var a=document.createElement('a');a.href=url;a.download=m.filename;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},60000);
+      }catch(e){alert('Gagal menyimpan file: '+(e&&e.message?e.message:e))}
+    }
+    else if(m.kind==='arCopyImg'){
+      var ok=false;
+      try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Blob([m.data],{type:'image/png'})})]);ok=true}catch(e){}
+      try{ev.source.postMessage({kind:'arCopyImgRes',id:m.id,ok:ok},'*')}catch(e){}
+    }
+    else if(m.kind==='qrWaGo'&&m.url){
+      var w=null;try{w=window.open(m.url,'_blank')}catch(e){}
+      note('\u2705 Gambar QR Monitoring sudah disalin. Di WhatsApp klik kolom pesan lalu tekan <b>Ctrl + V</b>, kemudian kirim.'+(w?'':' <a href="'+m.url+'" target="_blank" rel="noopener">Buka WhatsApp Web</a>'));
+    }
+    else if(m.kind==='qrWaNoData'){note('Belum ada data QR Monitoring. Upload Sales Report di menu Monitoring Daily dulu.',6000)}
+  });
+})();
+</script>
+</body></html>
